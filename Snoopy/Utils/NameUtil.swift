@@ -58,7 +58,7 @@ enum NameUtil {
     static func isDreamTransition<S: StringProtocol>(_ resourceName: S) -> Bool {
         resourceName.starts(with: "ST")
     }
-    
+
     static func isNonDreamyTransition<S: StringProtocol>(_ resourceName: S) -> Bool {
         resourceName == "ST001" || resourceName == "ST005"
     }
