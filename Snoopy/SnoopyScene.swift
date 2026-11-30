@@ -122,21 +122,30 @@ final class SnoopyScene: SKScene {
     }
 
     private func setupSnoopyHouse(_ house: URL) async throws -> SKNode {
-        let houseNode = switch house.pathExtension {
+        switch house.pathExtension {
         case "heic": try await setupImageSnoopyHouse(house)
         case "mov": try await setupVideoSnoopyHouse(house)
         default: Log.fault("Unexpected snoopy house type: \(house)")
         }
-        houseNode.position = CGPoint(x: size.width / 2, y: size.height / 2 - HOUSE_Y_OFFSET)
-        return houseNode
     }
 
     private func setupImageSnoopyHouse(_ house: URL) async throws -> some SKNode {
         let texture = try await SKTexture.asyncFrom(contentsOf: house)
         let houseNode = SKSpriteNode(texture: texture)
-        let widthScale = house.lastPathComponent.contains("IS038") ? 1 : HOUSE_SCALE
-        houseNode.size = CGSize(width: size.width * widthScale, height: size.height * HOUSE_SCALE)
+        let (widthScale, heightScale, yOffset) = Self.getScaleAndOffset(houseName: house.lastPathComponent)
+        houseNode.size = CGSize(width: size.width * widthScale, height: size.height * heightScale)
+        houseNode.position = CGPoint(x: size.width / 2, y: size.height / 2 - yOffset)
         return houseNode
+    }
+
+    private static func getScaleAndOffset(houseName: String) -> (widthScale: CGFloat, heightScale: CGFloat, yOffset: CGFloat) {
+        if houseName.contains("IS038") {
+            (1, HOUSE_SCALE, HOUSE_Y_OFFSET)
+        } else if houseName.contains("IS031") {
+            (HOUSE_SCALE, 1, 0)
+        } else {
+            (HOUSE_SCALE, HOUSE_SCALE, HOUSE_Y_OFFSET)
+        }
     }
 
     private func setupVideoSnoopyHouse(_ house: URL) async throws -> some SKNode {
@@ -146,6 +155,7 @@ final class SnoopyScene: SKScene {
 
         let houseNode = SKVideoNode(avPlayer: player)
         houseNode.size = CGSize(width: size.width * HOUSE_SCALE, height: size.height * HOUSE_SCALE)
+        houseNode.position = CGPoint(x: size.width / 2, y: size.height / 2 - HOUSE_Y_OFFSET)
         return houseNode
     }
 
