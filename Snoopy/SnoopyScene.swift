@@ -232,9 +232,6 @@ final class SnoopyScene: SKScene {
                 self?._didFinishPlaying.send()
             } else if item === introTransition.last {
                 Task {
-                    transitionPlayer?.advanceToNextItem()
-                    await outroTransition.first?.ready()
-
                     if let specialConnectionNode {
                         specialConnectionNode.isHidden = false
                         await specialConnectionNode.play(timePerFrame: IMAGES_SEQ_INTERVAL)
@@ -251,10 +248,15 @@ final class SnoopyScene: SKScene {
                         }
                     }
                     self?.backgroundColorNode.color = backgroundColor
+                    transitionPlayer?.advanceToNextItem()
+                    await outroTransition.first?.ready()
                 }
             } else if item === playItems.last {
                 Task {
                     if let transitionVideoNode, let transitionPlayer {
+                        if transitionPlayer.currentItem === introTransition.last {
+                            transitionPlayer.advanceToNextItem()
+                        }
                         await self?.startPlaybackAndWaitForFirstFrame(videoNode: transitionVideoNode, player: transitionPlayer)
                     }
                     if let dreamVideoNode {
